@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CrossFit Gym CRM</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            color: #1a1a1a;
+        }
+        .container {
+            display: flex;
+            height: 100vh;
+            background: #fafafa;
+        }
+        .sidebar {
+            width: 200px;
+            background: #fff;
+            border-right: 1px solid #e0e0e0;
+            padding: 1.5rem 1rem;
+            overflow-y: auto;
+        }
+        .sidebar h2 {
+            font-size: 16px;
+            font-weight: 500;
+            margin: 0 0 1.5rem;
+            color: #1a1a1a;
+        }
+        .nav-btn {
+            display: block;
+            width: 100%;
+            padding: 0.75rem 0.5rem;
+            margin: 0.5rem 0;
+            border: none;
+            background: transparent;
+            color: #666;
+            text-align: left;
+            cursor: pointer;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .nav-btn:hover { background: #f0f0f0; }
+        .nav-btn.active {
+            background: #3987e5;
+            color: white;
+        }
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .header {
+            border-bottom: 1px solid #e0e0e0;
+            padding: 1.5rem;
+            background: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 {
+            font-size: 20px;
+            font-weight: 500;
+            margin: 0;
+        }
+        .btn {
+            padding: 0.5rem 1rem;
+            background: #3987e5;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.2s;
+        }
+        .btn:hover { background: #2e6bc0; }
+        .btn.secondary {
+            background: transparent;
+            border: 1px solid #e0e0e0;
+            color: #1a1a1a;
+        }
+        .btn.secondary:hover { background: #f5f5f5; }
+        .btn.danger {
+            background: #fff5f5;
+            color: #e34948;
+            border: 1px solid #e34948;
+        }
+        .btn.danger:hover { background: #ffe0e0; }
+        .btn.success {
+            background: #f0fdf4;
+            color: #0ca30c;
+            border: 1px solid #0ca30c;
+        }
+        .btn.success:hover { background: #e0fce0; }
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+        .card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .card h3 {
+            margin: 0 0 1rem;
+            font-size: 16px;
+            font-weight: 500;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: #1a1a1a;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+        .stat-card p:first-child {
+            font-size: 12px;
+            color: #666;
+            font-weight: 500;
+            margin: 0 0 0.5rem;
+        }
+        .stat-card p:last-child {
+            font-size: 28px;
+            font-weight: 500;
+            margin: 0;
+        }
+        .lead-list {
+            display: grid;
+            gap: 0.75rem;
+        }
+        .lead-item {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .lead-item:hover { border-color: #3987e5; }
+        .lead-item.selected {
+            background: #f0f7ff;
+            border-color: #3987e5;
+        }
+        .lead-item p {
+            margin: 0;
+            font-size: 14px;
+        }
+        .lead-item p:first-child {
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+        .lead-item p:nth-child(2) {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+        .tags {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .tag {
+            font-size: 11px;
+            padding: 0.25rem 0.5rem;
+            background: #f0f0f0;
+            border-radius: 4px;
+            color: #666;
+        }
+        .tag.status {
+            color: white;
+            border-radius: 4px;
+        }
+        .pipeline {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        .pipeline-column {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 1rem;
+            min-height: 400px;
+        }
+        .pipeline-column h3 {
+            margin: 0 0 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid #3987e5;
+            font-size: 15px;
+            font-weight: 500;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .pipeline-card {
+            background: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 0.75rem;
+            margin-bottom: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .pipeline-card:hover { border-color: #3987e5; }
+        .pipeline-card p {
+            margin: 0;
+            font-size: 14px;
+        }
+        .pipeline-card p:first-child {
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+        .detail-panel {
+            width: 320px;
+            border-left: 1px solid #e0e0e0;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        .detail-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .detail-header h2 {
+            margin: 0 0 0.5rem;
+            font-size: 18px;
+            font-weight: 500;
+        }
+        .detail-header p {
+            margin: 0;
+            font-size: 12px;
+            color: #666;
+        }
+        .close-btn {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #666;
+        }
+        .detail-content {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+        }
+        .detail-section {
+            margin-bottom: 1.5rem;
+        }
+        .detail-section h4 {
+            margin: 0 0 0.75rem;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .detail-section p {
+            margin: 0 0 0.5rem;
+            font-size: 13px;
+            color: #666;
+        }
+        .comm-item {
+            background: #f9f9f9;
+            padding: 0.75rem;
+            border-radius: 6px;
+            margin-bottom: 0.75rem;
+            font-size: 12px;
+        }
+        .comm-item.automated {
+            background: #f0f7ff;
+            border-left: 3px solid #3987e5;
+        }
+        .comm-time {
+            font-size: 11px;
+            color: #999;
+            margin-bottom: 0.25rem;
+        }
+        .comm-badge {
+            display: inline-block;
+            font-size: 10px;
+            background: #3987e5;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            margin-bottom: 0.25rem;
+        }
+        .comm-text {
+            color: #666;
+        }
+        .automation-item {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        .automation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+        .automation-header h4 {
+            margin: 0 0 0.5rem;
+            font-size: 15px;
+            font-weight: 500;
+        }
+        .automation-info {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 0.75rem;
+        }
+        .automation-meta {
+            font-size: 12px;
+            color: #999;
+        }
+        .automation-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 0.5rem 1rem;
+            background: white;
+        }
+        .search-box input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 14px;
+        }
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        select {
+            cursor: pointer;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Icons component
+        const Icons = {
+            Plus: () => <span>➕</span>,
+            Search: () => <span>🔍</span>,
+            Eye: () => <span>👁️</span>,
+            Trash2: () => <span>🗑️</span>,
+            Edit2: () => <span>✏️</span>,
+            Send: () => <span>📤</span>,
+            Settings: () => <span>⚙️</span>,
+            Zap: () => <span>⚡</span>,
+        };
+
+        const CRM = () => {
+            const [leads, setLeads] = useState([]);
+            const [view, setView] = useState('dashboard');
+            const [searchTerm, setSearchTerm] = useState('');
+            const [selectedLead, setSelectedLead] = useState(null);
+            const [showForm, setShowForm] = useState(false);
+            const [filterStatus, setFilterStatus] = useState('all');
+            const [filterSource, setFilterSource] = useState('all');
+            const [automations, setAutomations] = useState([]);
+            const [showAutomationBuilder, setShowAutomationBuilder] = useState(false);
+            const [editingAutomation, setEditingAutomation] = useState(null);
+            const [generatingMessage, setGeneratingMessage] = useState(false);
+
+            const sources = ['Facebook', 'Instagram', 'Referral', 'Website', 'Walk-in', 'Other'];
+            const statuses = ['New', 'Contacted', 'Qualified', 'Trial Started', 'Member', 'Not Interested'];
+            const statusColors = {
+                'New': '#3987e5',
+                'Contacted': '#eda100',
+                'Qualified': '#199e70',
+                'Trial Started': '#4a3aa7',
+                'Member': '#0ca30c',
+                'Not Interested': '#e34948'
+            };
+
+            // Load from localStorage
+            useEffect(() => {
+                const savedLeads = localStorage.getItem('gym-crm-leads');
+                const savedAutomations = localStorage.getItem('gym-crm-automations');
+                if (savedLeads) setLeads(JSON.parse(savedLeads));
+                if (savedAutomations) setAutomations(JSON.parse(savedAutomations));
+            }, []);
+
+            const saveLeads = (updatedLeads) => {
+                setLeads(updatedLeads);
+                localStorage.setItem('gym-crm-leads', JSON.stringify(updatedLeads));
+            };
+
+            const saveAutomations = (updatedAutomations) => {
+                setAutomations(updatedAutomations);
+                localStorage.setItem('gym-crm-automations', JSON.stringify(updatedAutomations));
+            };
+
+            const generateAIMessage = async (automation, lead) => {
+                setGeneratingMessage(true);
+                try {
+                    const prompt = `You are a helpful CrossFit gym assistant. Generate a brief, friendly, and personalized response to this lead.
+
+Lead Info:
+- Name: ${lead.name}
+- Source: ${lead.source}
+- Status: ${lead.status}
+
+Automation Trigger: ${automation.trigger}
+Template: ${automation.template}
+
+Generate a 2-3 sentence personalized message that:
+1. Addresses them by name
+2. References their source (how they found us)
+3. Includes a clear call to action
+4. Is warm and inviting
+
+Keep it concise and friendly. No markdown formatting.`;
+
+                    const response = await fetch("https://api.anthropic.com/v1/messages", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify({
+                            model: "claude-sonnet-4-6",
+                            max_tokens: 200,
+                            messages: [
+                                { role: "user", content: prompt }
+                            ],
+                        })
+                    });
+
+                    const data = await response.json();
+                    if (data.content && data.content[0]) {
+                        return data.content[0].text;
+                    }
+                    return automation.template;
+                } catch (e) {
+                    console.error('Error generating message:', e);
+                    alert('Error: Make sure you have an Anthropic API key. Check browser console for details.');
+                    return automation.template;
+                } finally {
+                    setGeneratingMessage(false);
+                }
+            };
+
+            const sendAutomatedResponse = async (automation, lead) => {
+                const message = await generateAIMessage(automation, lead);
+                
+                const updatedLeads = leads.map(l => {
+                    if (l.id === lead.id) {
+                        return {
+                            ...l,
+                            communications: [...(l.communications || []), {
+                                date: new Date().toLocaleString(),
+                                message: message,
+                                automated: true,
+                                automationName: automation.name
+                            }]
+                        };
+                    }
+                    return l;
+                });
+                
+                saveLeads(updatedLeads);
+                if (selectedLead?.id === lead.id) {
+                    setSelectedLead(updatedLeads.find(l => l.id === lead.id));
+                }
+
+                const updatedAutomations = automations.map(a => {
+                    if (a.id === automation.id) {
+                        return {
+                            ...a,
+                            lastRun: new Date().toLocaleString(),
+                            runsCount: (a.runsCount || 0) + 1
+                        };
+                    }
+                    return a;
+                });
+                saveAutomations(updatedAutomations);
+            };
+
+            const applyAutomations = async (lead) => {
+                for (const automation of automations) {
+                    if (!automation.enabled) continue;
+
+                    let shouldRun = false;
+
+                    if (automation.trigger === 'new_lead_added' && lead.status === 'New') {
+                        shouldRun = true;
+                    }
+                    if (automation.trigger === 'specific_source' && lead.source === automation.triggerValue) {
+                        shouldRun = true;
+                    }
+                    if (automation.trigger === 'status_changed' && lead.status === automation.triggerValue) {
+                        shouldRun = true;
+                    }
+
+                    if (shouldRun && automation.action === 'send_message') {
+                        await sendAutomatedResponse(automation, lead);
+                    }
+                }
+            };
+
+            const addLead = async (e) => {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                const newLead = {
+                    id: Date.now(),
+                    name: formData.get('name'),
+                    email: formData.get('email'),
+                    phone: formData.get('phone'),
+                    source: formData.get('source'),
+                    status: 'New',
+                    notes: formData.get('notes'),
+                    dateAdded: new Date().toLocaleDateString(),
+                    communications: []
+                };
+                const updated = [...leads, newLead];
+                saveLeads(updated);
+                
+                setTimeout(() => applyAutomations(newLead), 500);
+                
+                setShowForm(false);
+                e.target.reset();
+            };
+
+            const updateLeadStatus = (id, newStatus) => {
+                const updated = leads.map(l => l.id === id ? { ...l, status: newStatus } : l);
+                saveLeads(updated);
+                if (selectedLead?.id === id) {
+                    setSelectedLead({ ...selectedLead, status: newStatus });
+                }
+                const changedLead = updated.find(l => l.id === id);
+                setTimeout(() => applyAutomations(changedLead), 500);
+            };
+
+            const deleteLead = (id) => {
+                const updated = leads.filter(l => l.id !== id);
+                saveLeads(updated);
+                setSelectedLead(null);
+            };
+
+            const addCommunication = (leadId, message) => {
+                const updated = leads.map(l => {
+                    if (l.id === leadId) {
+                        return {
+                            ...l,
+                            communications: [...(l.communications || []), {
+                                date: new Date().toLocaleString(),
+                                message: message,
+                                automated: false
+                            }]
+                        };
+                    }
+                    return l;
+                });
+                saveLeads(updated);
+                if (selectedLead?.id === leadId) {
+                    setSelectedLead(updated.find(l => l.id === leadId));
+                }
+            };
+
+            const saveAutomation = (automation) => {
+                let updated;
+                if (automation.id) {
+                    updated = automations.map(a => a.id === automation.id ? automation : a);
+                } else {
+                    updated = [...automations, { ...automation, id: Date.now(), enabled: true, runsCount: 0 }];
+                }
+                saveAutomations(updated);
+                setEditingAutomation(null);
+                setShowAutomationBuilder(false);
+            };
+
+            const deleteAutomation = (id) => {
+                const updated = automations.filter(a => a.id !== id);
+                saveAutomations(updated);
+            };
+
+            const toggleAutomation = (id) => {
+                const updated = automations.map(a =>
+                    a.id === id ? { ...a, enabled: !a.enabled } : a
+                );
+                saveAutomations(updated);
+            };
+
+            const filteredLeads = leads.filter(lead => {
+                const matchesSearch = lead.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                                     lead.email.toLowerCase().includes(searchTerm.toLowerCase());
+                const matchesStatus = filterStatus === 'all' || lead.status === filterStatus;
+                const matchesSource = filterSource === 'all' || lead.source === filterSource;
+                return matchesSearch && matchesStatus && matchesSource;
+            });
+
+            const stats = {
+                total: leads.length,
+                new: leads.filter(l => l.status === 'New').length,
+                trial: leads.filter(l => l.status === 'Trial Started').length,
+                members: leads.filter(l => l.status === 'Member').length,
+                conversionRate: leads.length > 0 ? Math.round((leads.filter(l => l.status === 'Member').length / leads.length) * 100) : 0
+            };
+
+            const leadsByStatus = statuses.map(status => ({
+                status,
+                count: leads.filter(l => l.status === status).length
+            }));
+
+            return (
+                <div className="container">
+                    {/* Sidebar */}
+                    <div className="sidebar">
+                        <h2>Gym CRM</h2>
+                        {['dashboard', 'leads', 'pipeline', 'automations'].map(tab => (
+                            <button
+                                key={tab}
+                                className={`nav-btn ${view === tab ? 'active' : ''}`}
+                                onClick={() => { setView(tab); setSelectedLead(null); }}
+                            >
+                                {tab === 'automations' ? '⚡ ' : ''}{tab.charAt(0).toUpperCase() + tab.slice(1)}
+                            </button>
+                        ))}
+                    </div>
+
+                    {/* Main Content */}
+                    <div className="main">
+                        {/* Header */}
+                        <div className="header">
+                            <h1>
+                                {view === 'dashboard' ? 'Dashboard' : 
+                                 view === 'leads' ? 'Lead Management' : 
+                                 view === 'pipeline' ? 'Sales Pipeline' : 'Automations'}
+                            </h1>
+                            {(view === 'leads' || view === 'pipeline') && (
+                                <button className="btn" onClick={() => setShowForm(!showForm)}>
+                                    <Icons.Plus /> Add Lead
+                                </button>
+                            )}
+                            {view === 'automations' && (
+                                <button className="btn" onClick={() => { setEditingAutomation(null); setShowAutomationBuilder(true); }}>
+                                    <Icons.Plus /> New Automation
+                                </button>
+                            )}
+                        </div>
+
+                        {/* Content */}
+                        <div className="content">
+                            {/* Add Lead Form */}
+                            {showForm && (
+                                <div className="card">
+                                    <h3>New Lead</h3>
+                                    <form onSubmit={addLead}>
+                                        <div className="form-row">
+                                            <div className="form-group">
+                                                <input name="name" placeholder="Full name" required />
+                                            </div>
+                                            <div className="form-group">
+                                                <input name="email" type="email" placeholder="Email" required />
+                                            </div>
+                                            <div className="form-group">
+                                                <input name="phone" placeholder="Phone" />
+                                            </div>
+                                            <div className="form-group">
+                                                <select name="source" required>
+                                                    <option value="">Select source</option>
+                                                    {sources.map(s => <option key={s} value={s}>{s}</option>)}
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div className="form-group">
+                                            <textarea name="notes" placeholder="Notes" />
+                                        </div>
+                                        <div style={{ display: 'flex', gap: '0.5rem' }}>
+                                            <button type="submit" className="btn" style={{ flex: 1 }}>Save Lead</button>
+                                            <button type="button" className="btn secondary" onClick={() => setShowForm(false)} style={{ flex: 1 }}>Cancel</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            )}
+
+                            {/* Dashboard */}
+                            {view === 'dashboard' && (
+                                <div>
+                                    <div className="stats-grid">
+                                        {[
+                                            { label: 'Total Leads', value: stats.total },
+                                            { label: 'New Leads', value: stats.new },
+                                            { label: 'Trial Started', value: stats.trial },
+                                            { label: 'Members', value: stats.members },
+                                            { label: 'Conversion Rate', value: stats.conversionRate + '%' }
+                                        ].map((stat, i) => (
+                                            <div key={i} className="stat-card">
+                                                <p>{stat.label}</p>
+                                                <p>{stat.value}</p>
+                                            </div>
+                                        ))}
+                                    </div>
+
+                                    <div className="card">
+                                        <h3>Lead Status Distribution</h3>
+                                        <div className="stats-grid">
+                                            {leadsByStatus.map((item, i) => (
+                                                <div key={i} style={{ borderLeft: `4px solid ${statusColors[item.status]}`, paddingLeft: '1rem' }}>
+                                                    <p style={{ fontSize: '13px', color: '#666', margin: '0 0 0.5rem' }}>{item.status}</p>
+                                                    <p style={{ fontSize: '22px', fontWeight: '500', margin: 0 }}>{item.count}</p>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Leads */}
+                            {view === 'leads' && (
+                                <div>
+                                    <div className="filters">
+                                        <div className="search-box">
+                                            <Icons.Search />
+                                            <input
+                                                type="text"
+                                                placeholder="Search leads..."
+                                                value={searchTerm}
+                                                onChange={(e) => setSearchTerm(e.target.value)}
+                                            />
+                                        </div>
+                                        <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}>
+                                            <option value="all">All Status</option>
+                                            {statuses.map(s => <option key={s} value={s}>{s}</option>)}
+                                        </select>
+                                        <select value={filterSource} onChange={(e) => setFilterSource(e.target.value)}>
+                                            <option value="all">All Sources</option>
+                                            {sources.map(s => <option key={s} value={s}>{s}</option>)}
+                                        </select>
+                                    </div>
+
+                                    <div className="lead-list">
+                                        {filteredLeads.length === 0 ? (
+                                            <div className="empty-state">No leads found. Add your first lead!</div>
+                                        ) : (
+                                            filteredLeads.map(lead => (
+                                                <div
+                                                    key={lead.id}
+                                                    className={`lead-item ${selectedLead?.id === lead.id ? 'selected' : ''}`}
+                                                    onClick={() => setSelectedLead(lead)}
+                                                >
+                                                    <p>{lead.name}</p>
+                                                    <p>{lead.email}</p>
+                                                    <div className="tags">
+                                                        <span className="tag">{lead.source}</span>
+                                                        <span className="tag status" style={{ background: statusColors[lead.status] }}>{lead.status}</span>
+                                                    </div>
+                                                </div>
+                                            ))
+                                        )}
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Pipeline */}
+                            {view === 'pipeline' && (
+                                <div className="pipeline">
+                                    {statuses.map(status => (
+                                        <div key={status} className="pipeline-column">
+                                            <h3>
+                                                {status}
+                                                <span>{leads.filter(l => l.status === status).length}</span>
+                                            </h3>
+                                            {leads.filter(l => l.status === status).map(lead => (
+                                                <div key={lead.id} className="pipeline-card" onClick={() => setSelectedLead(lead)}>
+                                                    <p>{lead.name}</p>
+                                                    <p>{lead.email}</p>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+
+                            {/* Automations */}
+                            {view === 'automations' && (
+                                <div>
+                                    {showAutomationBuilder && (
+                                        <div className="card">
+                                            <h3>{editingAutomation ? 'Edit Automation' : 'Create New Automation'}</h3>
+                                            <AutomationBuilder
+                                                automation={editingAutomation}
+                                                onSave={saveAutomation}
+                                                onCancel={() => {
+                                                    setEditingAutomation(null);
+                                                    setShowAutomationBuilder(false);
+                                                }}
+                                                sources={sources}
+                                                statuses={statuses}
+                                            />
+                                        </div>
+                                    )}
+
+                                    <div>
+                                        {automations.length === 0 ? (
+                                            <div className="empty-state">No automations yet. Create one to automatically respond to leads!</div>
+                                        ) : (
+                                            automations.map(automation => (
+                                                <div key={automation.id} className="automation-item">
+                                                    <div className="automation-header">
+                                                        <div>
+                                                            <h4>{automation.name}</h4>
+                                                            <div className="automation-info">
+                                                                Trigger: <strong>{automation.trigger}</strong>
+                                                                {automation.triggerValue && ` - ${automation.triggerValue}`}
+                                                            </div>
+                                                            <div className="automation-info" style={{ fontStyle: 'italic' }}>
+                                                                "{automation.template}"
+                                                            </div>
+                                                            <div className="automation-meta">
+                                                                Runs: {automation.runsCount || 0} • Last run: {automation.lastRun || 'Never'}
+                                                            </div>
+                                                        </div>
+                                                        <div className="automation-actions">
+                                                            <button
+                                                                className={`btn ${automation.enabled ? 'success' : 'secondary'}`}
+                                                                onClick={() => toggleAutomation(automation.id)}
+                                                            >
+                                                                {automation.enabled ? 'Enabled' : 'Disabled'}
+                                                            </button>
+                                                            <button className="btn secondary" onClick={() => setEditingAutomation(automation)}>
+                                                                <Icons.Edit2 />
+                                                            </button>
+                                                            <button className="btn danger" onClick={() => deleteAutomation(automation.id)}>
+                                                                <Icons.Trash2 />
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ))
+                                        )}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Detail Panel */}
+                    {selectedLead && (
+                        <div className="detail-panel">
+                            <div className="detail-header">
+                                <h2>{selectedLead.name}</h2>
+                                <p>Added {selectedLead.dateAdded}</p>
+                                <button className="close-btn" onClick={() => setSelectedLead(null)}>×</button>
+                                <div className="form-group" style={{ marginTop: '1rem' }}>
+                                    <label>Status</label>
+                                    <select
+                                        value={selectedLead.status}
+                                        onChange={(e) => updateLeadStatus(selectedLead.id, e.target.value)}
+                                    >
+                                        {statuses.map(s => <option key={s} value={s}>{s}</option>)}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div className="detail-content">
+                                <div className="detail-section">
+                                    <h4>Contact Info</h4>
+                                    <p><strong>Email:</strong> {selectedLead.email}</p>
+                                    {selectedLead.phone && <p><strong>Phone:</strong> {selectedLead.phone}</p>}
+                                    <p><strong>Source:</strong> {selectedLead.source}</p>
+                                </div>
+
+                                {selectedLead.notes && (
+                                    <div className="detail-section">
+                                        <h4>Notes</h4>
+                                        <p style={{ whiteSpace: 'pre-wrap' }}>{selectedLead.notes}</p>
+                                    </div>
+                                )}
+
+                                <div className="detail-section">
+                                    <h4>Communication History</h4>
+                                    <div style={{ marginBottom: '1rem' }}>
+                                        {(selectedLead.communications || []).map((comm, i) => (
+                                            <div key={i} className={`comm-item ${comm.automated ? 'automated' : ''}`}>
+                                                <div className="comm-time">{comm.date}</div>
+                                                {comm.automated && <div className="comm-badge">AI</div>}
+                                                {comm.automationName && <div style={{ fontSize: '11px', fontWeight: '500', marginBottom: '0.25rem' }}>{comm.automationName}</div>}
+                                                <div className="comm-text">{comm.message}</div>
+                                            </div>
+                                        ))}
+                                    </div>
+
+                                    <form
+                                        onSubmit={(e) => {
+                                            e.preventDefault();
+                                            const msg = e.target.message.value;
+                                            if (msg.trim()) {
+                                                addCommunication(selectedLead.id, msg);
+                                                e.target.reset();
+                                            }
+                                        }}
+                                        style={{ display: 'flex', gap: '0.5rem' }}
+                                    >
+                                        <input
+                                            name="message"
+                                            placeholder="Log communication..."
+                                            style={{ flex: 1 }}
+                                        />
+                                        <button type="submit" className="btn" style={{ padding: '0.5rem 0.75rem' }}>
+                                            <Icons.Send />
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <div style={{ padding: '1rem', borderTop: '1px solid #e0e0e0' }}>
+                                <button className="btn danger" style={{ width: '100%' }} onClick={() => {
+                                    if (window.confirm('Delete this lead?')) deleteLead(selectedLead.id);
+                                }}>
+                                    <Icons.Trash2 /> Delete Lead
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const AutomationBuilder = ({ automation, onSave, onCancel, sources, statuses }) => {
+            const [formData, setFormData] = useState(automation || {
+                name: '',
+                trigger: 'new_lead_added',
+                triggerValue: '',
+                action: 'send_message',
+                template: ''
+            });
+
+            const triggers = [
+                { value: 'new_lead_added', label: 'New lead added' },
+                { value: 'specific_source', label: 'Lead from specific source', needsValue: true },
+                { value: 'status_changed', label: 'Status changed to', needsValue: true }
+            ];
+
+            return (
+                <form onSubmit={(e) => { e.preventDefault(); onSave(formData); }}>
+                    <div className="form-group">
+                        <label>Automation Name</label>
+                        <input
+                            type="text"
+                            value={formData.name}
+                            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                            placeholder="e.g., Welcome Facebook Leads"
+                            required
+                        />
+                    </div>
+
+                    <div className="form-group">
+                        <label>When to trigger</label>
+                        <select
+                            value={formData.trigger}
+                            onChange={(e) => setFormData({ ...formData, trigger: e.target.value, triggerValue: '' })}
+                        >
+                            {triggers.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+                        </select>
+                    </div>
+
+                    {formData.trigger === 'specific_source' && (
+                        <div className="form-group">
+                            <label>Select source</label>
+                            <select
+                                value={formData.triggerValue}
+                                onChange={(e) => setFormData({ ...formData, triggerValue: e.target.value })}
+                                required
+                            >
+                                <option value="">Choose source...</option>
+                                {sources.map(s => <option key={s} value={s}>{s}</option>)}
+                            </select>
+                        </div>
+                    )}
+
+                    {formData.trigger === 'status_changed' && (
+                        <div className="form-group">
+                            <label>Select status</label>
+                            <select
+                                value={formData.triggerValue}
+                                onChange={(e) => setFormData({ ...formData, triggerValue: e.target.value })}
+                                required
+                            >
+                                <option value="">Choose status...</option>
+                                {statuses.map(s => <option key={s} value={s}>{s}</option>)}
+                            </select>
+                        </div>
+                    )}
+
+                    <div className="form-group">
+                        <label>Message Template</label>
+                        <textarea
+                            value={formData.template}
+                            onChange={(e) => setFormData({ ...formData, template: e.target.value })}
+                            placeholder="Write your message template. Use {name} to personalize."
+                            required
+                        />
+                        <p style={{ fontSize: '12px', color: '#999', marginTop: '0.5rem' }}>💡 Tip: Use {'{name}'} for personalization. AI will enhance your message automatically.</p>
+                    </div>
+
+                    <div style={{ display: 'flex', gap: '0.5rem' }}>
+                        <button type="submit" className="btn" style={{ flex: 1 }}>
+                            {automation ? 'Update Automation' : 'Create Automation'}
+                        </button>
+                        <button type="button" className="btn secondary" onClick={onCancel} style={{ flex: 1 }}>Cancel</button>
+                    </div>
+                </form>
+            );
+        };
+
+        ReactDOM.render(<CRM />, document.getElementById('root'));
+    </script>
+</body>
+</html>
