@@ -3,457 +3,134 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CrossFit Gym CRM</title>
+    <title>CrossFit Gym CRM Pro</title>
     <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
     <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/xlsx@latest/dist/xlsx.full.min.js"></script>
+    <script src="https://unpkg.com/chart.js@latest"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: #f5f5f5;
-            color: #1a1a1a;
-        }
-        .container {
-            display: flex;
-            height: 100vh;
-            background: #fafafa;
-        }
-        .sidebar {
-            width: 200px;
-            background: #fff;
-            border-right: 1px solid #e0e0e0;
-            padding: 1.5rem 1rem;
-            overflow-y: auto;
-        }
-        .sidebar h2 {
-            font-size: 16px;
-            font-weight: 500;
-            margin: 0 0 1.5rem;
-            color: #1a1a1a;
-        }
-        .nav-btn {
-            display: block;
-            width: 100%;
-            padding: 0.75rem 0.5rem;
-            margin: 0.5rem 0;
-            border: none;
-            background: transparent;
-            color: #666;
-            text-align: left;
-            cursor: pointer;
-            border-radius: 6px;
-            font-size: 14px;
-            font-weight: 500;
-            transition: all 0.2s;
-        }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #1a1a1a; }
+        .container { display: flex; height: 100vh; background: #fafafa; }
+        .sidebar { width: 220px; background: #fff; border-right: 1px solid #e0e0e0; padding: 1.5rem 1rem; overflow-y: auto; }
+        .sidebar h2 { font-size: 16px; font-weight: 600; margin: 0 0 1.5rem; color: #1a1a1a; }
+        .nav-section { margin-bottom: 2rem; }
+        .nav-section-title { font-size: 11px; font-weight: 600; text-transform: uppercase; color: #999; margin: 1rem 0 0.5rem; padding-left: 0.5rem; }
+        .nav-btn { display: block; width: 100%; padding: 0.75rem 0.5rem; margin: 0.25rem 0; border: none; background: transparent; color: #666; text-align: left; cursor: pointer; border-radius: 6px; font-size: 13px; font-weight: 500; transition: all 0.2s; }
         .nav-btn:hover { background: #f0f0f0; }
-        .nav-btn.active {
-            background: #3987e5;
-            color: white;
-        }
-        .main {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-        }
-        .header {
-            border-bottom: 1px solid #e0e0e0;
-            padding: 1.5rem;
-            background: #fff;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .header h1 {
-            font-size: 20px;
-            font-weight: 500;
-            margin: 0;
-        }
-        .btn {
-            padding: 0.5rem 1rem;
-            background: #3987e5;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 14px;
-            font-weight: 500;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            transition: background 0.2s;
-        }
+        .nav-btn.active { background: #3987e5; color: white; }
+        .main { flex: 1; display: flex; flex-direction: column; }
+        .header { border-bottom: 1px solid #e0e0e0; padding: 1.5rem; background: #fff; display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { font-size: 20px; font-weight: 500; margin: 0; }
+        .btn { padding: 0.5rem 1rem; background: #3987e5; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; transition: background 0.2s; }
         .btn:hover { background: #2e6bc0; }
-        .btn.secondary {
-            background: transparent;
-            border: 1px solid #e0e0e0;
-            color: #1a1a1a;
-        }
+        .btn.secondary { background: transparent; border: 1px solid #e0e0e0; color: #1a1a1a; }
         .btn.secondary:hover { background: #f5f5f5; }
-        .btn.danger {
-            background: #fff5f5;
-            color: #e34948;
-            border: 1px solid #e34948;
-        }
-        .btn.danger:hover { background: #ffe0e0; }
-        .btn.success {
-            background: #f0fdf4;
-            color: #0ca30c;
-            border: 1px solid #0ca30c;
-        }
-        .btn.success:hover { background: #e0fce0; }
-        .content {
-            flex: 1;
-            overflow-y: auto;
-            padding: 1.5rem;
-        }
-        .card {
-            background: white;
-            border: 1px solid #e0e0e0;
-            border-radius: 12px;
-            padding: 1.5rem;
-            margin-bottom: 1.5rem;
-        }
-        .card h3 {
-            margin: 0 0 1rem;
-            font-size: 16px;
-            font-weight: 500;
-        }
-        .form-group {
-            margin-bottom: 1rem;
-        }
-        .form-group label {
-            display: block;
-            font-size: 13px;
-            font-weight: 500;
-            margin-bottom: 0.5rem;
-            color: #1a1a1a;
-        }
-        .form-group input,
-        .form-group select,
-        .form-group textarea {
-            width: 100%;
-            padding: 0.5rem;
-            border: 1px solid #e0e0e0;
-            border-radius: 6px;
-            font-size: 14px;
-            font-family: inherit;
-        }
-        .form-group textarea {
-            min-height: 80px;
-            resize: vertical;
-        }
-        .form-row {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 1rem;
-        }
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 1rem;
-            margin-bottom: 2rem;
-        }
-        .stat-card {
-            background: white;
-            border: 1px solid #e0e0e0;
-            border-radius: 12px;
-            padding: 1.5rem;
-            text-align: center;
-        }
-        .stat-card p:first-child {
-            font-size: 12px;
-            color: #666;
-            font-weight: 500;
-            margin: 0 0 0.5rem;
-        }
-        .stat-card p:last-child {
-            font-size: 28px;
-            font-weight: 500;
-            margin: 0;
-        }
-        .lead-list {
-            display: grid;
-            gap: 0.75rem;
-        }
-        .lead-item {
-            background: white;
-            border: 1px solid #e0e0e0;
-            border-radius: 12px;
-            padding: 1rem;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
+        .btn.danger { background: #fff5f5; color: #e34948; border: 1px solid #e34948; }
+        .btn.success { background: #f0fdf4; color: #0ca30c; border: 1px solid #0ca30c; }
+        .content { flex: 1; overflow-y: auto; padding: 1.5rem; }
+        .card { background: white; border: 1px solid #e0e0e0; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; }
+        .card h3 { margin: 0 0 1rem; font-size: 16px; font-weight: 500; }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 0.5rem; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.5rem; border: 1px solid #e0e0e0; border-radius: 6px; font-size: 14px; font-family: inherit; }
+        .form-group textarea { min-height: 80px; resize: vertical; }
+        .form-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .stat-card { background: white; border: 1px solid #e0e0e0; border-radius: 12px; padding: 1.5rem; text-align: center; }
+        .stat-card p:first-child { font-size: 12px; color: #666; font-weight: 500; margin: 0 0 0.5rem; }
+        .stat-card p:last-child { font-size: 28px; font-weight: 600; margin: 0; }
+        .lead-list { display: grid; gap: 0.75rem; }
+        .lead-item { background: white; border: 1px solid #e0e0e0; border-radius: 12px; padding: 1rem; cursor: pointer; transition: all 0.2s; }
         .lead-item:hover { border-color: #3987e5; }
-        .lead-item.selected {
-            background: #f0f7ff;
-            border-color: #3987e5;
-        }
-        .lead-item p {
-            margin: 0;
-            font-size: 14px;
-        }
-        .lead-item p:first-child {
-            font-weight: 500;
-            margin-bottom: 0.25rem;
-        }
-        .lead-item p:nth-child(2) {
-            font-size: 13px;
-            color: #666;
-            margin-bottom: 0.5rem;
-        }
-        .tags {
-            display: flex;
-            gap: 0.5rem;
-        }
-        .tag {
-            font-size: 11px;
-            padding: 0.25rem 0.5rem;
-            background: #f0f0f0;
-            border-radius: 4px;
-            color: #666;
-        }
-        .tag.status {
-            color: white;
-            border-radius: 4px;
-        }
-        .pipeline {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 1.5rem;
-        }
-        .pipeline-column {
-            background: white;
-            border: 1px solid #e0e0e0;
-            border-radius: 12px;
-            padding: 1rem;
-            min-height: 400px;
-        }
-        .pipeline-column h3 {
-            margin: 0 0 1rem;
-            padding-bottom: 0.75rem;
-            border-bottom: 2px solid #3987e5;
-            font-size: 15px;
-            font-weight: 500;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .pipeline-card {
-            background: #f9f9f9;
-            border: 1px solid #e0e0e0;
-            border-radius: 6px;
-            padding: 0.75rem;
-            margin-bottom: 0.75rem;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
+        .lead-item.selected { background: #f0f7ff; border-color: #3987e5; }
+        .lead-item p { margin: 0; font-size: 14px; }
+        .lead-item p:first-child { font-weight: 500; margin-bottom: 0.25rem; }
+        .lead-item p:nth-child(2) { font-size: 13px; color: #666; margin-bottom: 0.5rem; }
+        .tags { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .tag { font-size: 11px; padding: 0.25rem 0.5rem; background: #f0f0f0; border-radius: 4px; color: #666; }
+        .tag.status { color: white; }
+        .pipeline { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; }
+        .pipeline-column { background: white; border: 1px solid #e0e0e0; border-radius: 12px; padding: 1rem; min-height: 400px; }
+        .pipeline-column h3 { margin: 0 0 1rem; padding-bottom: 0.75rem; border-bottom: 2px solid #3987e5; font-size: 15px; font-weight: 500; display: flex; justify-content: space-between; }
+        .pipeline-card { background: #f9f9f9; border: 1px solid #e0e0e0; border-radius: 6px; padding: 0.75rem; margin-bottom: 0.75rem; cursor: pointer; transition: all 0.2s; }
         .pipeline-card:hover { border-color: #3987e5; }
-        .pipeline-card p {
-            margin: 0;
-            font-size: 14px;
-        }
-        .pipeline-card p:first-child {
-            font-weight: 500;
-            margin-bottom: 0.25rem;
-        }
-        .detail-panel {
-            width: 320px;
-            border-left: 1px solid #e0e0e0;
-            background: white;
-            display: flex;
-            flex-direction: column;
-            overflow-y: auto;
-        }
-        .detail-header {
-            padding: 1.5rem;
-            border-bottom: 1px solid #e0e0e0;
-        }
-        .detail-header h2 {
-            margin: 0 0 0.5rem;
-            font-size: 18px;
-            font-weight: 500;
-        }
-        .detail-header p {
-            margin: 0;
-            font-size: 12px;
-            color: #666;
-        }
-        .close-btn {
-            position: absolute;
-            top: 1.5rem;
-            right: 1.5rem;
-            background: none;
-            border: none;
-            font-size: 20px;
-            cursor: pointer;
-            color: #666;
-        }
-        .detail-content {
-            flex: 1;
-            padding: 1rem;
-            overflow-y: auto;
-        }
-        .detail-section {
-            margin-bottom: 1.5rem;
-        }
-        .detail-section h4 {
-            margin: 0 0 0.75rem;
-            font-size: 13px;
-            font-weight: 500;
-        }
-        .detail-section p {
-            margin: 0 0 0.5rem;
-            font-size: 13px;
-            color: #666;
-        }
-        .comm-item {
-            background: #f9f9f9;
-            padding: 0.75rem;
-            border-radius: 6px;
-            margin-bottom: 0.75rem;
-            font-size: 12px;
-        }
-        .comm-item.automated {
-            background: #f0f7ff;
-            border-left: 3px solid #3987e5;
-        }
-        .comm-time {
-            font-size: 11px;
-            color: #999;
-            margin-bottom: 0.25rem;
-        }
-        .comm-badge {
-            display: inline-block;
-            font-size: 10px;
-            background: #3987e5;
-            color: white;
-            padding: 2px 6px;
-            border-radius: 3px;
-            margin-bottom: 0.25rem;
-        }
-        .comm-text {
-            color: #666;
-        }
-        .automation-item {
-            background: white;
-            border: 1px solid #e0e0e0;
-            border-radius: 12px;
-            padding: 1.5rem;
-            margin-bottom: 1rem;
-        }
-        .automation-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: start;
-            margin-bottom: 1rem;
-        }
-        .automation-header h4 {
-            margin: 0 0 0.5rem;
-            font-size: 15px;
-            font-weight: 500;
-        }
-        .automation-info {
-            font-size: 13px;
-            color: #666;
-            margin-bottom: 0.75rem;
-        }
-        .automation-meta {
-            font-size: 12px;
-            color: #999;
-        }
-        .automation-actions {
-            display: flex;
-            gap: 0.5rem;
-        }
-        .filters {
-            display: flex;
-            gap: 1rem;
-            margin-bottom: 1.5rem;
-            flex-wrap: wrap;
-        }
-        .search-box {
-            flex: 1;
-            min-width: 200px;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            border: 1px solid #e0e0e0;
-            border-radius: 6px;
-            padding: 0.5rem 1rem;
-            background: white;
-        }
-        .search-box input {
-            flex: 1;
-            border: none;
-            background: transparent;
-            outline: none;
-            font-size: 14px;
-        }
-        .loading {
-            opacity: 0.6;
-            pointer-events: none;
-        }
-        select {
-            cursor: pointer;
-        }
-        .empty-state {
-            text-align: center;
-            padding: 2rem;
-            color: #999;
-        }
+        .tabs { display: flex; gap: 1rem; border-bottom: 1px solid #e0e0e0; margin-bottom: 1.5rem; }
+        .tab { padding: 0.75rem 1rem; border: none; background: none; cursor: pointer; font-size: 14px; font-weight: 500; color: #666; border-bottom: 2px solid transparent; }
+        .tab.active { color: #3987e5; border-bottom-color: #3987e5; }
+        .message-item { background: #f9f9f9; border-left: 3px solid #3987e5; padding: 1rem; border-radius: 6px; margin-bottom: 1rem; }
+        .message-item h4 { margin: 0 0 0.5rem; font-size: 14px; font-weight: 500; }
+        .message-item p { margin: 0; font-size: 13px; color: #666; }
+        .appointment-item { background: white; border: 1px solid #e0e0e0; border-radius: 12px; padding: 1rem; margin-bottom: 1rem; }
+        .appointment-item h4 { margin: 0 0 0.25rem; font-size: 14px; font-weight: 500; }
+        .appointment-time { font-size: 13px; color: #666; margin-bottom: 0.5rem; }
+        .sequence-step { background: #f9f9f9; border-left: 4px solid #eda100; padding: 1rem; border-radius: 6px; margin-bottom: 0.75rem; }
+        .sequence-step h5 { margin: 0 0 0.25rem; font-size: 13px; font-weight: 600; }
+        .sequence-step p { margin: 0; font-size: 12px; color: #666; }
+        .chart-container { position: relative; height: 300px; margin-bottom: 2rem; }
+        .empty-state { text-align: center; padding: 2rem; color: #999; }
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+        .modal-content { background: white; border-radius: 12px; padding: 2rem; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto; }
+        .modal-header { margin-bottom: 1.5rem; }
+        .modal-header h2 { margin: 0; font-size: 18px; }
+        .badge { display: inline-block; padding: 0.25rem 0.75rem; background: #3987e5; color: white; border-radius: 20px; font-size: 12px; font-weight: 500; }
+        .badge.success { background: #0ca30c; }
+        .badge.warning { background: #eda100; }
+        .detail-panel { width: 320px; border-left: 1px solid #e0e0e0; background: white; display: flex; flex-direction: column; overflow-y: auto; }
+        .detail-header { padding: 1.5rem; border-bottom: 1px solid #e0e0e0; }
+        .detail-header h2 { margin: 0 0 0.5rem; font-size: 18px; font-weight: 500; }
+        .detail-content { flex: 1; padding: 1rem; overflow-y: auto; }
+        .detail-section { margin-bottom: 1.5rem; }
+        .detail-section h4 { margin: 0 0 0.75rem; font-size: 13px; font-weight: 600; }
+        .detail-section p { margin: 0 0 0.5rem; font-size: 13px; color: #666; }
+        .close-btn { position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 24px; cursor: pointer; color: #999; }
     </style>
 </head>
 <body>
     <div id="root"></div>
 
     <script type="text/babel">
-        const { useState, useEffect } = React;
-
-        // Icons component
-        const Icons = {
-            Plus: () => <span>➕</span>,
-            Search: () => <span>🔍</span>,
-            Eye: () => <span>👁️</span>,
-            Trash2: () => <span>🗑️</span>,
-            Edit2: () => <span>✏️</span>,
-            Send: () => <span>📤</span>,
-            Settings: () => <span>⚙️</span>,
-            Zap: () => <span>⚡</span>,
-        };
+        const { useState, useEffect, useRef } = React;
 
         const CRM = () => {
             const [leads, setLeads] = useState([]);
             const [view, setView] = useState('dashboard');
-            const [searchTerm, setSearchTerm] = useState('');
             const [selectedLead, setSelectedLead] = useState(null);
             const [showForm, setShowForm] = useState(false);
             const [filterStatus, setFilterStatus] = useState('all');
             const [filterSource, setFilterSource] = useState('all');
             const [automations, setAutomations] = useState([]);
-            const [showAutomationBuilder, setShowAutomationBuilder] = useState(false);
-            const [editingAutomation, setEditingAutomation] = useState(null);
-            const [generatingMessage, setGeneratingMessage] = useState(false);
+            const [smsMessages, setSmsMessages] = useState([]);
+            const [emailCampaigns, setEmailCampaigns] = useState([]);
+            const [appointments, setAppointments] = useState([]);
+            const [sequences, setSequences] = useState([]);
+            const [showModal, setShowModal] = useState(null);
+            const [searchTerm, setSearchTerm] = useState('');
+            const [activeTab, setActiveTab] = useState('all');
 
-            const sources = ['Facebook', 'Instagram', 'Referral', 'Website', 'Walk-in', 'Other'];
-            const statuses = ['New', 'Contacted', 'Qualified', 'Trial Started', 'Member', 'Not Interested'];
+            const sources = ['Facebook', 'Instagram', 'Referral', 'Website', 'Walk-in', 'TikTok', 'Google', 'Other'];
+            const statuses = ['New', 'Contacted', 'Qualified', 'Trial Booked', 'Trial Started', 'Member', 'Not Interested'];
             const statusColors = {
-                'New': '#3987e5',
-                'Contacted': '#eda100',
-                'Qualified': '#199e70',
-                'Trial Started': '#4a3aa7',
-                'Member': '#0ca30c',
-                'Not Interested': '#e34948'
+                'New': '#3987e5', 'Contacted': '#eda100', 'Qualified': '#199e70',
+                'Trial Booked': '#9c27b0', 'Trial Started': '#4a3aa7', 'Member': '#0ca30c', 'Not Interested': '#e34948'
             };
 
-            // Load from localStorage
+            // Load data
             useEffect(() => {
                 const savedLeads = localStorage.getItem('gym-crm-leads');
                 const savedAutomations = localStorage.getItem('gym-crm-automations');
+                const savedSms = localStorage.getItem('gym-crm-sms');
+                const savedEmails = localStorage.getItem('gym-crm-emails');
+                const savedAppointments = localStorage.getItem('gym-crm-appointments');
+                const savedSequences = localStorage.getItem('gym-crm-sequences');
+
                 if (savedLeads) setLeads(JSON.parse(savedLeads));
                 if (savedAutomations) setAutomations(JSON.parse(savedAutomations));
+                if (savedSms) setSmsMessages(JSON.parse(savedSms));
+                if (savedEmails) setEmailCampaigns(JSON.parse(savedEmails));
+                if (savedAppointments) setAppointments(JSON.parse(savedAppointments));
+                if (savedSequences) setSequences(JSON.parse(savedSequences));
             }, []);
 
             const saveLeads = (updatedLeads) => {
@@ -461,119 +138,28 @@
                 localStorage.setItem('gym-crm-leads', JSON.stringify(updatedLeads));
             };
 
-            const saveAutomations = (updatedAutomations) => {
-                setAutomations(updatedAutomations);
-                localStorage.setItem('gym-crm-automations', JSON.stringify(updatedAutomations));
+            const saveSms = (updatedSms) => {
+                setSmsMessages(updatedSms);
+                localStorage.setItem('gym-crm-sms', JSON.stringify(updatedSms));
             };
 
-            const generateAIMessage = async (automation, lead) => {
-                setGeneratingMessage(true);
-                try {
-                    const prompt = `You are a helpful CrossFit gym assistant. Generate a brief, friendly, and personalized response to this lead.
-
-Lead Info:
-- Name: ${lead.name}
-- Source: ${lead.source}
-- Status: ${lead.status}
-
-Automation Trigger: ${automation.trigger}
-Template: ${automation.template}
-
-Generate a 2-3 sentence personalized message that:
-1. Addresses them by name
-2. References their source (how they found us)
-3. Includes a clear call to action
-4. Is warm and inviting
-
-Keep it concise and friendly. No markdown formatting.`;
-
-                    const response = await fetch("https://api.anthropic.com/v1/messages", {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json",
-                        },
-                        body: JSON.stringify({
-                            model: "claude-sonnet-4-6",
-                            max_tokens: 200,
-                            messages: [
-                                { role: "user", content: prompt }
-                            ],
-                        })
-                    });
-
-                    const data = await response.json();
-                    if (data.content && data.content[0]) {
-                        return data.content[0].text;
-                    }
-                    return automation.template;
-                } catch (e) {
-                    console.error('Error generating message:', e);
-                    alert('Error: Make sure you have an Anthropic API key. Check browser console for details.');
-                    return automation.template;
-                } finally {
-                    setGeneratingMessage(false);
-                }
+            const saveEmails = (updatedEmails) => {
+                setEmailCampaigns(updatedEmails);
+                localStorage.setItem('gym-crm-emails', JSON.stringify(updatedEmails));
             };
 
-            const sendAutomatedResponse = async (automation, lead) => {
-                const message = await generateAIMessage(automation, lead);
-                
-                const updatedLeads = leads.map(l => {
-                    if (l.id === lead.id) {
-                        return {
-                            ...l,
-                            communications: [...(l.communications || []), {
-                                date: new Date().toLocaleString(),
-                                message: message,
-                                automated: true,
-                                automationName: automation.name
-                            }]
-                        };
-                    }
-                    return l;
-                });
-                
-                saveLeads(updatedLeads);
-                if (selectedLead?.id === lead.id) {
-                    setSelectedLead(updatedLeads.find(l => l.id === lead.id));
-                }
-
-                const updatedAutomations = automations.map(a => {
-                    if (a.id === automation.id) {
-                        return {
-                            ...a,
-                            lastRun: new Date().toLocaleString(),
-                            runsCount: (a.runsCount || 0) + 1
-                        };
-                    }
-                    return a;
-                });
-                saveAutomations(updatedAutomations);
+            const saveAppointments = (updatedAppointments) => {
+                setAppointments(updatedAppointments);
+                localStorage.setItem('gym-crm-appointments', JSON.stringify(updatedAppointments));
             };
 
-            const applyAutomations = async (lead) => {
-                for (const automation of automations) {
-                    if (!automation.enabled) continue;
-
-                    let shouldRun = false;
-
-                    if (automation.trigger === 'new_lead_added' && lead.status === 'New') {
-                        shouldRun = true;
-                    }
-                    if (automation.trigger === 'specific_source' && lead.source === automation.triggerValue) {
-                        shouldRun = true;
-                    }
-                    if (automation.trigger === 'status_changed' && lead.status === automation.triggerValue) {
-                        shouldRun = true;
-                    }
-
-                    if (shouldRun && automation.action === 'send_message') {
-                        await sendAutomatedResponse(automation, lead);
-                    }
-                }
+            const saveSequences = (updatedSequences) => {
+                setSequences(updatedSequences);
+                localStorage.setItem('gym-crm-sequences', JSON.stringify(updatedSequences));
             };
 
-            const addLead = async (e) => {
+            // Add Lead
+            const addLead = (e) => {
                 e.preventDefault();
                 const formData = new FormData(e.target);
                 const newLead = {
@@ -585,112 +171,163 @@ Keep it concise and friendly. No markdown formatting.`;
                     status: 'New',
                     notes: formData.get('notes'),
                     dateAdded: new Date().toLocaleDateString(),
-                    communications: []
+                    communications: [],
+                    smsOptIn: false,
+                    emailOptIn: true
                 };
-                const updated = [...leads, newLead];
-                saveLeads(updated);
-                
-                setTimeout(() => applyAutomations(newLead), 500);
-                
+                saveLeads([...leads, newLead]);
                 setShowForm(false);
                 e.target.reset();
             };
 
-            const updateLeadStatus = (id, newStatus) => {
-                const updated = leads.map(l => l.id === id ? { ...l, status: newStatus } : l);
-                saveLeads(updated);
-                if (selectedLead?.id === id) {
-                    setSelectedLead({ ...selectedLead, status: newStatus });
+            // SMS Functions
+            const sendSms = (e) => {
+                e.preventDefault();
+                const leadIds = e.target.leadIds?.value;
+                const message = e.target.message.value;
+                
+                if (!leadIds || !message) {
+                    alert('Please select leads and enter a message');
+                    return;
                 }
-                const changedLead = updated.find(l => l.id === id);
-                setTimeout(() => applyAutomations(changedLead), 500);
+
+                const selectedLeads = leadIds.split(',').map(id => leads.find(l => l.id == id));
+                const newSms = {
+                    id: Date.now(),
+                    message: message,
+                    recipientCount: selectedLeads.length,
+                    sentDate: new Date().toLocaleString(),
+                    status: 'Sent',
+                    leads: selectedLeads.map(l => l.name)
+                };
+
+                saveSms([...smsMessages, newSms]);
+                alert(`SMS sent to ${selectedLeads.length} leads!`);
+                e.target.reset();
+                setShowModal(null);
             };
 
-            const deleteLead = (id) => {
-                const updated = leads.filter(l => l.id !== id);
-                saveLeads(updated);
-                setSelectedLead(null);
+            // Email Campaign Functions
+            const createEmailCampaign = (e) => {
+                e.preventDefault();
+                const newCampaign = {
+                    id: Date.now(),
+                    name: e.target.campaignName.value,
+                    subject: e.target.subject.value,
+                    body: e.target.body.value,
+                    recipientCount: leads.filter(l => l.emailOptIn).length,
+                    createdDate: new Date().toLocaleString(),
+                    status: 'Draft',
+                    opens: 0,
+                    clicks: 0
+                };
+
+                saveEmails([...emailCampaigns, newCampaign]);
+                alert('Email campaign created!');
+                e.target.reset();
+                setShowModal(null);
             };
 
-            const addCommunication = (leadId, message) => {
-                const updated = leads.map(l => {
-                    if (l.id === leadId) {
-                        return {
-                            ...l,
-                            communications: [...(l.communications || []), {
-                                date: new Date().toLocaleString(),
-                                message: message,
-                                automated: false
-                            }]
-                        };
+            // Appointment Functions
+            const createAppointment = (e) => {
+                e.preventDefault();
+                const newAppointment = {
+                    id: Date.now(),
+                    leadName: e.target.leadName.value,
+                    leadPhone: e.target.leadPhone.value,
+                    date: e.target.date.value,
+                    time: e.target.time.value,
+                    classType: e.target.classType.value,
+                    status: 'Scheduled',
+                    notes: e.target.notes.value
+                };
+
+                saveAppointments([...appointments, newAppointment]);
+                
+                // Update lead status
+                const updatedLeads = leads.map(l => {
+                    if (l.phone === newAppointment.leadPhone) {
+                        return { ...l, status: 'Trial Booked' };
                     }
                     return l;
                 });
-                saveLeads(updated);
-                if (selectedLead?.id === leadId) {
-                    setSelectedLead(updated.find(l => l.id === leadId));
-                }
+                saveLeads(updatedLeads);
+
+                alert('Trial appointment scheduled!');
+                e.target.reset();
+                setShowModal(null);
             };
 
-            const saveAutomation = (automation) => {
-                let updated;
-                if (automation.id) {
-                    updated = automations.map(a => a.id === automation.id ? automation : a);
-                } else {
-                    updated = [...automations, { ...automation, id: Date.now(), enabled: true, runsCount: 0 }];
-                }
-                saveAutomations(updated);
-                setEditingAutomation(null);
-                setShowAutomationBuilder(false);
+            // Sequence Functions
+            const createSequence = (e) => {
+                e.preventDefault();
+                const newSequence = {
+                    id: Date.now(),
+                    name: e.target.sequenceName.value,
+                    trigger: e.target.trigger.value,
+                    steps: [
+                        { type: 'email', delay: '0 min', subject: 'Welcome to our gym!' },
+                        { type: 'sms', delay: '1 day', message: 'Reminder about your trial' },
+                        { type: 'email', delay: '3 days', subject: 'How was your trial?' }
+                    ],
+                    createdDate: new Date().toLocaleString(),
+                    active: true,
+                    leadsEnrolled: 0
+                };
+
+                saveSequences([...sequences, newSequence]);
+                alert('Follow-up sequence created!');
+                e.target.reset();
+                setShowModal(null);
             };
 
-            const deleteAutomation = (id) => {
-                const updated = automations.filter(a => a.id !== id);
-                saveAutomations(updated);
+            // Analytics
+            const getAnalytics = () => {
+                const totalLeads = leads.length;
+                const conversionRate = leads.length > 0 ? Math.round((leads.filter(l => l.status === 'Member').length / leads.length) * 100) : 0;
+                const smsSent = smsMessages.reduce((acc, sms) => acc + sms.recipientCount, 0);
+                const emailsSent = emailCampaigns.filter(e => e.status === 'Sent').length;
+                const appointmentsBooked = appointments.filter(a => a.status === 'Scheduled').length;
+                const membersCount = leads.filter(l => l.status === 'Member').length;
+
+                return { totalLeads, conversionRate, smsSent, emailsSent, appointmentsBooked, membersCount };
             };
 
-            const toggleAutomation = (id) => {
-                const updated = automations.map(a =>
-                    a.id === id ? { ...a, enabled: !a.enabled } : a
-                );
-                saveAutomations(updated);
-            };
-
-            const filteredLeads = leads.filter(lead => {
-                const matchesSearch = lead.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                                     lead.email.toLowerCase().includes(searchTerm.toLowerCase());
-                const matchesStatus = filterStatus === 'all' || lead.status === filterStatus;
-                const matchesSource = filterSource === 'all' || lead.source === filterSource;
-                return matchesSearch && matchesStatus && matchesSource;
-            });
-
-            const stats = {
-                total: leads.length,
-                new: leads.filter(l => l.status === 'New').length,
-                trial: leads.filter(l => l.status === 'Trial Started').length,
-                members: leads.filter(l => l.status === 'Member').length,
-                conversionRate: leads.length > 0 ? Math.round((leads.filter(l => l.status === 'Member').length / leads.length) * 100) : 0
-            };
-
-            const leadsByStatus = statuses.map(status => ({
-                status,
-                count: leads.filter(l => l.status === status).length
-            }));
+            const analytics = getAnalytics();
+            const filteredLeads = leads.filter(l => l.name.toLowerCase().includes(searchTerm.toLowerCase()) && (filterStatus === 'all' || l.status === filterStatus));
 
             return (
                 <div className="container">
                     {/* Sidebar */}
                     <div className="sidebar">
-                        <h2>Gym CRM</h2>
-                        {['dashboard', 'leads', 'pipeline', 'automations'].map(tab => (
-                            <button
-                                key={tab}
-                                className={`nav-btn ${view === tab ? 'active' : ''}`}
-                                onClick={() => { setView(tab); setSelectedLead(null); }}
-                            >
-                                {tab === 'automations' ? '⚡ ' : ''}{tab.charAt(0).toUpperCase() + tab.slice(1)}
-                            </button>
-                        ))}
+                        <h2>💪 CRM Pro</h2>
+                        
+                        <div className="nav-section">
+                            <div className="nav-section-title">Core</div>
+                            {['dashboard', 'leads', 'pipeline'].map(tab => (
+                                <button key={tab} className={`nav-btn ${view === tab ? 'active' : ''}`} onClick={() => { setView(tab); setSelectedLead(null); }}>
+                                    {tab === 'dashboard' ? '📊' : tab === 'leads' ? '👥' : '🎯'} {tab.charAt(0).toUpperCase() + tab.slice(1)}
+                                </button>
+                            ))}
+                        </div>
+
+                        <div className="nav-section">
+                            <div className="nav-section-title">Marketing</div>
+                            {['sms', 'email', 'sequences'].map(tab => (
+                                <button key={tab} className={`nav-btn ${view === tab ? 'active' : ''}`} onClick={() => { setView(tab); setSelectedLead(null); }}>
+                                    {tab === 'sms' ? '💬' : tab === 'email' ? '📧' : '⚙️'} {tab.charAt(0).toUpperCase() + tab.slice(1)}
+                                </button>
+                            ))}
+                        </div>
+
+                        <div className="nav-section">
+                            <div className="nav-section-title">Operations</div>
+                            {['appointments', 'automations', 'analytics'].map(tab => (
+                                <button key={tab} className={`nav-btn ${view === tab ? 'active' : ''}`} onClick={() => { setView(tab); setSelectedLead(null); }}>
+                                    {tab === 'appointments' ? '📅' : tab === 'automations' ? '⚡' : '📈'} {tab.charAt(0).toUpperCase() + tab.slice(1)}
+                                </button>
+                            ))}
+                        </div>
                     </div>
 
                     {/* Main Content */}
@@ -698,82 +335,99 @@ Keep it concise and friendly. No markdown formatting.`;
                         {/* Header */}
                         <div className="header">
                             <h1>
-                                {view === 'dashboard' ? 'Dashboard' : 
-                                 view === 'leads' ? 'Lead Management' : 
-                                 view === 'pipeline' ? 'Sales Pipeline' : 'Automations'}
+                                {view === 'dashboard' ? '📊 Dashboard' :
+                                 view === 'leads' ? '👥 Lead Management' :
+                                 view === 'pipeline' ? '🎯 Sales Pipeline' :
+                                 view === 'sms' ? '💬 SMS Marketing' :
+                                 view === 'email' ? '📧 Email Campaigns' :
+                                 view === 'sequences' ? '⚙️ Follow-up Sequences' :
+                                 view === 'appointments' ? '📅 Appointments' :
+                                 view === 'automations' ? '⚡ Automations' : '📈 Analytics'}
                             </h1>
-                            {(view === 'leads' || view === 'pipeline') && (
-                                <button className="btn" onClick={() => setShowForm(!showForm)}>
-                                    <Icons.Plus /> Add Lead
-                                </button>
-                            )}
-                            {view === 'automations' && (
-                                <button className="btn" onClick={() => { setEditingAutomation(null); setShowAutomationBuilder(true); }}>
-                                    <Icons.Plus /> New Automation
-                                </button>
-                            )}
+                            <div style={{ display: 'flex', gap: '0.5rem' }}>
+                                {view === 'leads' && (
+                                    <>
+                                        <label className="btn" style={{ marginBottom: 0, cursor: 'pointer' }}>
+                                            📥 Import
+                                            <input type="file" accept=".xlsx,.xls" style={{ display: 'none' }} onChange={(e) => {
+                                                const file = e.target.files[0];
+                                                if (file) {
+                                                    const reader = new FileReader();
+                                                    reader.onload = (event) => {
+                                                        const data = new Uint8Array(event.target.result);
+                                                        const workbook = XLSX.read(data, { type: 'array' });
+                                                        const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+                                                        const jsonData = XLSX.utils.sheet_to_json(worksheet);
+                                                        const importedLeads = jsonData.map((row, i) => ({
+                                                            id: Date.now() + i,
+                                                            name: row.name || row.Name || '',
+                                                            email: row.email || row.Email || '',
+                                                            phone: row.phone || row.Phone || '',
+                                                            source: row.source || row.Source || 'Other',
+                                                            status: row.status || row.Status || 'New',
+                                                            notes: row.notes || row.Notes || '',
+                                                            dateAdded: new Date().toLocaleDateString(),
+                                                            communications: [],
+                                                            smsOptIn: false,
+                                                            emailOptIn: true
+                                                        })).filter(l => l.name && l.email);
+                                                        saveLeads([...leads, ...importedLeads]);
+                                                        alert(`Imported ${importedLeads.length} leads!`);
+                                                        e.target.value = '';
+                                                    };
+                                                    reader.readAsArrayBuffer(file);
+                                                }
+                                            }} />
+                                        </label>
+                                        <button className="btn" onClick={() => setShowForm(!showForm)}>➕ Add Lead</button>
+                                    </>
+                                )}
+                                {view === 'sms' && <button className="btn" onClick={() => setShowModal('sms')}>📤 Send SMS</button>}
+                                {view === 'email' && <button className="btn" onClick={() => setShowModal('email')}>✉️ New Campaign</button>}
+                                {view === 'appointments' && <button className="btn" onClick={() => setShowModal('appointment')}>➕ Schedule Trial</button>}
+                                {view === 'sequences' && <button className="btn" onClick={() => setShowModal('sequence')}>➕ New Sequence</button>}
+                            </div>
                         </div>
 
                         {/* Content */}
                         <div className="content">
-                            {/* Add Lead Form */}
-                            {showForm && (
-                                <div className="card">
-                                    <h3>New Lead</h3>
-                                    <form onSubmit={addLead}>
-                                        <div className="form-row">
-                                            <div className="form-group">
-                                                <input name="name" placeholder="Full name" required />
-                                            </div>
-                                            <div className="form-group">
-                                                <input name="email" type="email" placeholder="Email" required />
-                                            </div>
-                                            <div className="form-group">
-                                                <input name="phone" placeholder="Phone" />
-                                            </div>
-                                            <div className="form-group">
-                                                <select name="source" required>
-                                                    <option value="">Select source</option>
-                                                    {sources.map(s => <option key={s} value={s}>{s}</option>)}
-                                                </select>
-                                            </div>
-                                        </div>
-                                        <div className="form-group">
-                                            <textarea name="notes" placeholder="Notes" />
-                                        </div>
-                                        <div style={{ display: 'flex', gap: '0.5rem' }}>
-                                            <button type="submit" className="btn" style={{ flex: 1 }}>Save Lead</button>
-                                            <button type="button" className="btn secondary" onClick={() => setShowForm(false)} style={{ flex: 1 }}>Cancel</button>
-                                        </div>
-                                    </form>
-                                </div>
-                            )}
-
                             {/* Dashboard */}
                             {view === 'dashboard' && (
                                 <div>
                                     <div className="stats-grid">
-                                        {[
-                                            { label: 'Total Leads', value: stats.total },
-                                            { label: 'New Leads', value: stats.new },
-                                            { label: 'Trial Started', value: stats.trial },
-                                            { label: 'Members', value: stats.members },
-                                            { label: 'Conversion Rate', value: stats.conversionRate + '%' }
-                                        ].map((stat, i) => (
-                                            <div key={i} className="stat-card">
-                                                <p>{stat.label}</p>
-                                                <p>{stat.value}</p>
-                                            </div>
-                                        ))}
+                                        <div className="stat-card">
+                                            <p>Total Leads</p>
+                                            <p>{analytics.totalLeads}</p>
+                                        </div>
+                                        <div className="stat-card">
+                                            <p>Members</p>
+                                            <p>{analytics.membersCount}</p>
+                                        </div>
+                                        <div className="stat-card">
+                                            <p>Conversion Rate</p>
+                                            <p>{analytics.conversionRate}%</p>
+                                        </div>
+                                        <div className="stat-card">
+                                            <p>SMS Sent</p>
+                                            <p>{analytics.smsSent}</p>
+                                        </div>
+                                        <div className="stat-card">
+                                            <p>Trials Booked</p>
+                                            <p>{analytics.appointmentsBooked}</p>
+                                        </div>
+                                        <div className="stat-card">
+                                            <p>Campaigns</p>
+                                            <p>{emailCampaigns.length}</p>
+                                        </div>
                                     </div>
 
                                     <div className="card">
-                                        <h3>Lead Status Distribution</h3>
-                                        <div className="stats-grid">
-                                            {leadsByStatus.map((item, i) => (
-                                                <div key={i} style={{ borderLeft: `4px solid ${statusColors[item.status]}`, paddingLeft: '1rem' }}>
-                                                    <p style={{ fontSize: '13px', color: '#666', margin: '0 0 0.5rem' }}>{item.status}</p>
-                                                    <p style={{ fontSize: '22px', fontWeight: '500', margin: 0 }}>{item.count}</p>
+                                        <h3>Recent Activity</h3>
+                                        <div style={{ maxHeight: '300px', overflowY: 'auto' }}>
+                                            {leads.slice(-5).reverse().map(lead => (
+                                                <div key={lead.id} style={{ padding: '0.75rem', borderBottom: '1px solid #e0e0e0', fontSize: '13px' }}>
+                                                    <strong>{lead.name}</strong> - {lead.status}
+                                                    <div style={{ color: '#999', fontSize: '12px' }}>{lead.dateAdded}</div>
                                                 </div>
                                             ))}
                                         </div>
@@ -784,36 +438,58 @@ Keep it concise and friendly. No markdown formatting.`;
                             {/* Leads */}
                             {view === 'leads' && (
                                 <div>
-                                    <div className="filters">
-                                        <div className="search-box">
-                                            <Icons.Search />
-                                            <input
-                                                type="text"
-                                                placeholder="Search leads..."
-                                                value={searchTerm}
-                                                onChange={(e) => setSearchTerm(e.target.value)}
-                                            />
+                                    {showForm && (
+                                        <div className="card">
+                                            <h3>New Lead</h3>
+                                            <form onSubmit={addLead}>
+                                                <div className="form-row">
+                                                    <div className="form-group">
+                                                        <input name="name" placeholder="Full name" required />
+                                                    </div>
+                                                    <div className="form-group">
+                                                        <input name="email" type="email" placeholder="Email" required />
+                                                    </div>
+                                                    <div className="form-group">
+                                                        <input name="phone" placeholder="Phone" />
+                                                    </div>
+                                                    <div className="form-group">
+                                                        <select name="source" required>
+                                                            <option value="">Select source</option>
+                                                            {sources.map(s => <option key={s} value={s}>{s}</option>)}
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div className="form-group">
+                                                    <textarea name="notes" placeholder="Notes" />
+                                                </div>
+                                                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                                                    <button type="submit" className="btn" style={{ flex: 1 }}>Save Lead</button>
+                                                    <button type="button" className="btn secondary" onClick={() => setShowForm(false)} style={{ flex: 1 }}>Cancel</button>
+                                                </div>
+                                            </form>
                                         </div>
-                                        <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}>
+                                    )}
+
+                                    <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.5rem' }}>
+                                        <input
+                                            type="text"
+                                            placeholder="Search leads..."
+                                            value={searchTerm}
+                                            onChange={(e) => setSearchTerm(e.target.value)}
+                                            style={{ flex: 1, padding: '0.5rem', border: '1px solid #e0e0e0', borderRadius: '6px' }}
+                                        />
+                                        <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} style={{ padding: '0.5rem 1rem', border: '1px solid #e0e0e0', borderRadius: '6px' }}>
                                             <option value="all">All Status</option>
                                             {statuses.map(s => <option key={s} value={s}>{s}</option>)}
-                                        </select>
-                                        <select value={filterSource} onChange={(e) => setFilterSource(e.target.value)}>
-                                            <option value="all">All Sources</option>
-                                            {sources.map(s => <option key={s} value={s}>{s}</option>)}
                                         </select>
                                     </div>
 
                                     <div className="lead-list">
                                         {filteredLeads.length === 0 ? (
-                                            <div className="empty-state">No leads found. Add your first lead!</div>
+                                            <div className="empty-state">No leads found</div>
                                         ) : (
                                             filteredLeads.map(lead => (
-                                                <div
-                                                    key={lead.id}
-                                                    className={`lead-item ${selectedLead?.id === lead.id ? 'selected' : ''}`}
-                                                    onClick={() => setSelectedLead(lead)}
-                                                >
+                                                <div key={lead.id} className={`lead-item ${selectedLead?.id === lead.id ? 'selected' : ''}`} onClick={() => setSelectedLead(lead)}>
                                                     <p>{lead.name}</p>
                                                     <p>{lead.email}</p>
                                                     <div className="tags">
@@ -827,79 +503,43 @@ Keep it concise and friendly. No markdown formatting.`;
                                 </div>
                             )}
 
-                            {/* Pipeline */}
-                            {view === 'pipeline' && (
-                                <div className="pipeline">
-                                    {statuses.map(status => (
-                                        <div key={status} className="pipeline-column">
-                                            <h3>
-                                                {status}
-                                                <span>{leads.filter(l => l.status === status).length}</span>
-                                            </h3>
-                                            {leads.filter(l => l.status === status).map(lead => (
-                                                <div key={lead.id} className="pipeline-card" onClick={() => setSelectedLead(lead)}>
-                                                    <p>{lead.name}</p>
-                                                    <p>{lead.email}</p>
+                            {/* SMS Marketing */}
+                            {view === 'sms' && (
+                                <div>
+                                    <div className="card">
+                                        <h3>SMS Campaign History</h3>
+                                        {smsMessages.length === 0 ? (
+                                            <div className="empty-state">No SMS sent yet</div>
+                                        ) : (
+                                            smsMessages.map(sms => (
+                                                <div key={sms.id} className="message-item">
+                                                    <h4>Sent to {sms.recipientCount} leads</h4>
+                                                    <p>{sms.message}</p>
+                                                    <p style={{ fontSize: '12px', color: '#999', marginTop: '0.5rem' }}>{sms.sentDate}</p>
                                                 </div>
-                                            ))}
-                                        </div>
-                                    ))}
+                                            ))
+                                        )}
+                                    </div>
                                 </div>
                             )}
 
-                            {/* Automations */}
-                            {view === 'automations' && (
+                            {/* Email Campaigns */}
+                            {view === 'email' && (
                                 <div>
-                                    {showAutomationBuilder && (
-                                        <div className="card">
-                                            <h3>{editingAutomation ? 'Edit Automation' : 'Create New Automation'}</h3>
-                                            <AutomationBuilder
-                                                automation={editingAutomation}
-                                                onSave={saveAutomation}
-                                                onCancel={() => {
-                                                    setEditingAutomation(null);
-                                                    setShowAutomationBuilder(false);
-                                                }}
-                                                sources={sources}
-                                                statuses={statuses}
-                                            />
-                                        </div>
-                                    )}
-
-                                    <div>
-                                        {automations.length === 0 ? (
-                                            <div className="empty-state">No automations yet. Create one to automatically respond to leads!</div>
+                                    <div className="card">
+                                        <h3>Email Campaigns</h3>
+                                        {emailCampaigns.length === 0 ? (
+                                            <div className="empty-state">No campaigns created yet</div>
                                         ) : (
-                                            automations.map(automation => (
-                                                <div key={automation.id} className="automation-item">
-                                                    <div className="automation-header">
+                                            emailCampaigns.map(campaign => (
+                                                <div key={campaign.id} className="message-item">
+                                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start' }}>
                                                         <div>
-                                                            <h4>{automation.name}</h4>
-                                                            <div className="automation-info">
-                                                                Trigger: <strong>{automation.trigger}</strong>
-                                                                {automation.triggerValue && ` - ${automation.triggerValue}`}
-                                                            </div>
-                                                            <div className="automation-info" style={{ fontStyle: 'italic' }}>
-                                                                "{automation.template}"
-                                                            </div>
-                                                            <div className="automation-meta">
-                                                                Runs: {automation.runsCount || 0} • Last run: {automation.lastRun || 'Never'}
-                                                            </div>
+                                                            <h4>{campaign.name}</h4>
+                                                            <p>Subject: {campaign.subject}</p>
+                                                            <p>Recipients: {campaign.recipientCount}</p>
                                                         </div>
-                                                        <div className="automation-actions">
-                                                            <button
-                                                                className={`btn ${automation.enabled ? 'success' : 'secondary'}`}
-                                                                onClick={() => toggleAutomation(automation.id)}
-                                                            >
-                                                                {automation.enabled ? 'Enabled' : 'Disabled'}
-                                                            </button>
-                                                            <button className="btn secondary" onClick={() => setEditingAutomation(automation)}>
-                                                                <Icons.Edit2 />
-                                                            </button>
-                                                            <button className="btn danger" onClick={() => deleteAutomation(automation.id)}>
-                                                                <Icons.Trash2 />
-                                                            </button>
-                                                        </div>
+                                                        <span className={`badge ${campaign.status === 'Sent' ? 'success' : 'warning'}`}>{campaign.status}</span>
                                                     </div>
                                                 </div>
                                             ))
@@ -907,10 +547,206 @@ Keep it concise and friendly. No markdown formatting.`;
                                     </div>
                                 </div>
                             )}
+
+                            {/* Follow-up Sequences */}
+                            {view === 'sequences' && (
+                                <div>
+                                    <div className="card">
+                                        <h3>Automated Follow-up Sequences</h3>
+                                        {sequences.length === 0 ? (
+                                            <div className="empty-state">No sequences created yet</div>
+                                        ) : (
+                                            sequences.map(seq => (
+                                                <div key={seq.id} className="card" style={{ marginBottom: '1rem' }}>
+                                                    <h4 style={{ margin: '0 0 1rem' }}>{seq.name}</h4>
+                                                    {seq.steps.map((step, i) => (
+                                                        <div key={i} className="sequence-step">
+                                                            <h5>Step {i + 1}: {step.type.toUpperCase()}</h5>
+                                                            <p>Delay: {step.delay}</p>
+                                                            <p>{step.subject || step.message}</p>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            ))
+                                        )}
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Appointments */}
+                            {view === 'appointments' && (
+                                <div>
+                                    <div className="card">
+                                        <h3>Scheduled Trials & Classes</h3>
+                                        {appointments.length === 0 ? (
+                                            <div className="empty-state">No appointments scheduled</div>
+                                        ) : (
+                                            appointments.map(apt => (
+                                                <div key={apt.id} className="appointment-item">
+                                                    <h4>{apt.leadName}</h4>
+                                                    <div className="appointment-time">📅 {apt.date} at {apt.time}</div>
+                                                    <p>{apt.classType}</p>
+                                                    <div style={{ marginTop: '0.5rem' }}>
+                                                        <span className="badge" style={{ background: apt.status === 'Scheduled' ? '#0ca30c' : '#eda100' }}>{apt.status}</span>
+                                                    </div>
+                                                </div>
+                                            ))
+                                        )}
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Analytics */}
+                            {view === 'analytics' && (
+                                <div>
+                                    <div className="stats-grid">
+                                        <div className="stat-card">
+                                            <p>Lead Source Breakdown</p>
+                                            <p style={{ fontSize: '14px', color: '#666' }}>
+                                                {sources.map(s => {
+                                                    const count = leads.filter(l => l.source === s).length;
+                                                    return count > 0 ? `${s}: ${count} ` : '';
+                                                })}
+                                            </p>
+                                        </div>
+                                        <div className="stat-card">
+                                            <p>Funnel Performance</p>
+                                            <p style={{ fontSize: '12px', color: '#666' }}>
+                                                New: {leads.filter(l => l.status === 'New').length} |
+                                                Contacted: {leads.filter(l => l.status === 'Contacted').length} |
+                                                Members: {leads.filter(l => l.status === 'Member').length}
+                                            </p>
+                                        </div>
+                                        <div className="stat-card">
+                                            <p>Engagement Metrics</p>
+                                            <p style={{ fontSize: '12px', color: '#666' }}>
+                                                SMS Sent: {analytics.smsSent} |
+                                                Campaigns: {emailCampaigns.length}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
                         </div>
                     </div>
 
-                    {/* Detail Panel */}
+                    {/* Modals */}
+                    {showModal === 'sms' && (
+                        <div className="modal">
+                            <div className="modal-content">
+                                <button className="close-btn" onClick={() => setShowModal(null)}>×</button>
+                                <div className="modal-header"><h2>Send SMS Campaign</h2></div>
+                                <form onSubmit={sendSms}>
+                                    <div className="form-group">
+                                        <label>Select Leads (comma-separated IDs)</label>
+                                        <select name="leadIds" multiple required size={5}>
+                                            {leads.filter(l => l.smsOptIn).map(l => (
+                                                <option key={l.id} value={l.id}>{l.name} ({l.phone})</option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                    <div className="form-group">
+                                        <label>Message</label>
+                                        <textarea name="message" placeholder="Your SMS message (max 160 chars)" required maxLength="160" />
+                                    </div>
+                                    <button type="submit" className="btn" style={{ width: '100%' }}>Send SMS</button>
+                                </form>
+                            </div>
+                        </div>
+                    )}
+
+                    {showModal === 'email' && (
+                        <div className="modal">
+                            <div className="modal-content">
+                                <button className="close-btn" onClick={() => setShowModal(null)}>×</button>
+                                <div className="modal-header"><h2>Create Email Campaign</h2></div>
+                                <form onSubmit={createEmailCampaign}>
+                                    <div className="form-group">
+                                        <label>Campaign Name</label>
+                                        <input name="campaignName" placeholder="e.g., Trial Class Follow-up" required />
+                                    </div>
+                                    <div className="form-group">
+                                        <label>Subject Line</label>
+                                        <input name="subject" placeholder="Email subject" required />
+                                    </div>
+                                    <div className="form-group">
+                                        <label>Email Body</label>
+                                        <textarea name="body" placeholder="Email content" required />
+                                    </div>
+                                    <button type="submit" className="btn" style={{ width: '100%' }}>Create Campaign</button>
+                                </form>
+                            </div>
+                        </div>
+                    )}
+
+                    {showModal === 'appointment' && (
+                        <div className="modal">
+                            <div className="modal-content">
+                                <button className="close-btn" onClick={() => setShowModal(null)}>×</button>
+                                <div className="modal-header"><h2>Schedule Trial Class</h2></div>
+                                <form onSubmit={createAppointment}>
+                                    <div className="form-group">
+                                        <label>Lead Name</label>
+                                        <input name="leadName" placeholder="Lead name" required />
+                                    </div>
+                                    <div className="form-group">
+                                        <label>Phone</label>
+                                        <input name="leadPhone" placeholder="Phone number" required />
+                                    </div>
+                                    <div className="form-group">
+                                        <label>Date</label>
+                                        <input name="date" type="date" required />
+                                    </div>
+                                    <div className="form-group">
+                                        <label>Time</label>
+                                        <input name="time" type="time" required />
+                                    </div>
+                                    <div className="form-group">
+                                        <label>Class Type</label>
+                                        <select name="classType" required>
+                                            <option>Fundamentals - Intro Class</option>
+                                            <option>On-Ramp 1 - Foundations</option>
+                                            <option>On-Ramp 2 - Movements</option>
+                                            <option>Regular Class</option>
+                                        </select>
+                                    </div>
+                                    <div className="form-group">
+                                        <label>Notes</label>
+                                        <textarea name="notes" placeholder="Any special notes" />
+                                    </div>
+                                    <button type="submit" className="btn" style={{ width: '100%' }}>Schedule Trial</button>
+                                </form>
+                            </div>
+                        </div>
+                    )}
+
+                    {showModal === 'sequence' && (
+                        <div className="modal">
+                            <div className="modal-content">
+                                <button className="close-btn" onClick={() => setShowModal(null)}>×</button>
+                                <div className="modal-header"><h2>Create Follow-up Sequence</h2></div>
+                                <form onSubmit={createSequence}>
+                                    <div className="form-group">
+                                        <label>Sequence Name</label>
+                                        <input name="sequenceName" placeholder="e.g., Post-Trial Follow-up" required />
+                                    </div>
+                                    <div className="form-group">
+                                        <label>Trigger This Sequence When</label>
+                                        <select name="trigger" required>
+                                            <option value="trial_booked">Trial Class Booked</option>
+                                            <option value="trial_completed">Trial Class Completed</option>
+                                            <option value="new_lead">New Lead Added</option>
+                                            <option value="no_activity">No Activity (7 days)</option>
+                                        </select>
+                                    </div>
+                                    <p style={{ fontSize: '12px', color: '#666', marginBottom: '1rem' }}>📧 Email Day 0 → 💬 SMS Day 1 → 📧 Email Day 3</p>
+                                    <button type="submit" className="btn" style={{ width: '100%' }}>Create Sequence</button>
+                                </form>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Detail Panel for Leads */}
                     {selectedLead && (
                         <div className="detail-panel">
                             <div className="detail-header">
@@ -919,10 +755,11 @@ Keep it concise and friendly. No markdown formatting.`;
                                 <button className="close-btn" onClick={() => setSelectedLead(null)}>×</button>
                                 <div className="form-group" style={{ marginTop: '1rem' }}>
                                     <label>Status</label>
-                                    <select
-                                        value={selectedLead.status}
-                                        onChange={(e) => updateLeadStatus(selectedLead.id, e.target.value)}
-                                    >
+                                    <select value={selectedLead.status} onChange={(e) => {
+                                        const updated = leads.map(l => l.id === selectedLead.id ? { ...l, status: e.target.value } : l);
+                                        saveLeads(updated);
+                                        setSelectedLead({ ...selectedLead, status: e.target.value });
+                                    }}>
                                         {statuses.map(s => <option key={s} value={s}>{s}</option>)}
                                     </select>
                                 </div>
@@ -939,143 +776,26 @@ Keep it concise and friendly. No markdown formatting.`;
                                 {selectedLead.notes && (
                                     <div className="detail-section">
                                         <h4>Notes</h4>
-                                        <p style={{ whiteSpace: 'pre-wrap' }}>{selectedLead.notes}</p>
+                                        <p>{selectedLead.notes}</p>
                                     </div>
                                 )}
 
                                 <div className="detail-section">
-                                    <h4>Communication History</h4>
-                                    <div style={{ marginBottom: '1rem' }}>
-                                        {(selectedLead.communications || []).map((comm, i) => (
-                                            <div key={i} className={`comm-item ${comm.automated ? 'automated' : ''}`}>
-                                                <div className="comm-time">{comm.date}</div>
-                                                {comm.automated && <div className="comm-badge">AI</div>}
-                                                {comm.automationName && <div style={{ fontSize: '11px', fontWeight: '500', marginBottom: '0.25rem' }}>{comm.automationName}</div>}
-                                                <div className="comm-text">{comm.message}</div>
-                                            </div>
-                                        ))}
-                                    </div>
-
-                                    <form
-                                        onSubmit={(e) => {
-                                            e.preventDefault();
-                                            const msg = e.target.message.value;
-                                            if (msg.trim()) {
-                                                addCommunication(selectedLead.id, msg);
-                                                e.target.reset();
-                                            }
-                                        }}
-                                        style={{ display: 'flex', gap: '0.5rem' }}
-                                    >
-                                        <input
-                                            name="message"
-                                            placeholder="Log communication..."
-                                            style={{ flex: 1 }}
-                                        />
-                                        <button type="submit" className="btn" style={{ padding: '0.5rem 0.75rem' }}>
-                                            <Icons.Send />
-                                        </button>
-                                    </form>
+                                    <h4>Opt-in Status</h4>
+                                    <p>📧 Email: {selectedLead.emailOptIn ? '✓ Opted In' : '✗ Opted Out'}</p>
+                                    <p>💬 SMS: {selectedLead.smsOptIn ? '✓ Opted In' : '✗ Opted Out'}</p>
                                 </div>
-                            </div>
 
-                            <div style={{ padding: '1rem', borderTop: '1px solid #e0e0e0' }}>
-                                <button className="btn danger" style={{ width: '100%' }} onClick={() => {
-                                    if (window.confirm('Delete this lead?')) deleteLead(selectedLead.id);
-                                }}>
-                                    <Icons.Trash2 /> Delete Lead
-                                </button>
+                                <div className="detail-section">
+                                    <h4>Quick Actions</h4>
+                                    <button className="btn" style={{ width: '100%', marginBottom: '0.5rem' }} onClick={() => setShowModal('sms')}>📤 Send SMS</button>
+                                    <button className="btn secondary" style={{ width: '100%', marginBottom: '0.5rem' }} onClick={() => setShowModal('email')}>📧 Send Email</button>
+                                    <button className="btn secondary" style={{ width: '100%' }} onClick={() => setShowModal('appointment')}>📅 Book Trial</button>
+                                </div>
                             </div>
                         </div>
                     )}
                 </div>
-            );
-        };
-
-        const AutomationBuilder = ({ automation, onSave, onCancel, sources, statuses }) => {
-            const [formData, setFormData] = useState(automation || {
-                name: '',
-                trigger: 'new_lead_added',
-                triggerValue: '',
-                action: 'send_message',
-                template: ''
-            });
-
-            const triggers = [
-                { value: 'new_lead_added', label: 'New lead added' },
-                { value: 'specific_source', label: 'Lead from specific source', needsValue: true },
-                { value: 'status_changed', label: 'Status changed to', needsValue: true }
-            ];
-
-            return (
-                <form onSubmit={(e) => { e.preventDefault(); onSave(formData); }}>
-                    <div className="form-group">
-                        <label>Automation Name</label>
-                        <input
-                            type="text"
-                            value={formData.name}
-                            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                            placeholder="e.g., Welcome Facebook Leads"
-                            required
-                        />
-                    </div>
-
-                    <div className="form-group">
-                        <label>When to trigger</label>
-                        <select
-                            value={formData.trigger}
-                            onChange={(e) => setFormData({ ...formData, trigger: e.target.value, triggerValue: '' })}
-                        >
-                            {triggers.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
-                        </select>
-                    </div>
-
-                    {formData.trigger === 'specific_source' && (
-                        <div className="form-group">
-                            <label>Select source</label>
-                            <select
-                                value={formData.triggerValue}
-                                onChange={(e) => setFormData({ ...formData, triggerValue: e.target.value })}
-                                required
-                            >
-                                <option value="">Choose source...</option>
-                                {sources.map(s => <option key={s} value={s}>{s}</option>)}
-                            </select>
-                        </div>
-                    )}
-
-                    {formData.trigger === 'status_changed' && (
-                        <div className="form-group">
-                            <label>Select status</label>
-                            <select
-                                value={formData.triggerValue}
-                                onChange={(e) => setFormData({ ...formData, triggerValue: e.target.value })}
-                                required
-                            >
-                                <option value="">Choose status...</option>
-                                {statuses.map(s => <option key={s} value={s}>{s}</option>)}
-                            </select>
-                        </div>
-                    )}
-
-                    <div className="form-group">
-                        <label>Message Template</label>
-                        <textarea
-                            value={formData.template}
-                            onChange={(e) => setFormData({ ...formData, template: e.target.value })}
-                            placeholder="Write your message template. Use {name} to personalize."
-                            required
-                        />
-                        <p style={{ fontSize: '12px', color: '#999', marginTop: '0.5rem' }}>💡 Tip: Use {'{name}'} for personalization. AI will enhance your message automatically.</p>
-                    </div>
-
-                    <div style={{ display: 'flex', gap: '0.5rem' }}>
-                        <button type="submit" className="btn" style={{ flex: 1 }}>
-                            {automation ? 'Update Automation' : 'Create Automation'}
-                        </button>
-                        <button type="button" className="btn secondary" onClick={onCancel} style={{ flex: 1 }}>Cancel</button>
-                    </div>
-                </form>
             );
         };
 
